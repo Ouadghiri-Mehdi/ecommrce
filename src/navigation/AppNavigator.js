@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import SplashScreen from '../screens/SplashScreen';
 import LoginScreen from '../screens/LoginScreen';
@@ -18,27 +19,34 @@ import { THEME } from '../theme/theme';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const tabScreenOptions = ({ route }) => ({
-  headerShown: false,
-  tabBarStyle: styles.tabBar,
-  tabBarActiveTintColor: THEME.primary,
-  tabBarInactiveTintColor: '#8E8B85',
-  tabBarLabelStyle: styles.tabBarLabel,
-  tabBarIcon: ({ focused }) => {
-    const glyphMap = {
-      Home: '01',
-      Cart: '02',
-      Orders: '03',
-      Profile: '04',
-    };
+const TAB_ICONS = {
+  Home:    { active: 'home',           inactive: 'home-outline' },
+  Cart:    { active: 'bag',            inactive: 'bag-outline' },
+  Orders:  { active: 'receipt',        inactive: 'receipt-outline' },
+  Profile: { active: 'person',         inactive: 'person-outline' },
+};
 
-    return (
-      <View style={[styles.tabIcon, focused && styles.tabIconActive]}>
-        <Text style={[styles.tabIconText, focused && styles.tabIconTextActive]}>{glyphMap[route.name]}</Text>
-      </View>
-    );
-  },
-});
+function tabScreenOptions({ route }) {
+  return {
+    headerShown: false,
+    tabBarStyle: styles.tabBar,
+    tabBarActiveTintColor: THEME.primary,
+    tabBarInactiveTintColor: '#A0A8B4',
+    tabBarLabelStyle: styles.tabBarLabel,
+    tabBarIcon: ({ focused, color }) => {
+      const icons = TAB_ICONS[route.name];
+      return (
+        <View style={[styles.tabIconWrap, focused && styles.tabIconWrapActive]}>
+          <Ionicons
+            name={focused ? icons.active : icons.inactive}
+            size={22}
+            color={color}
+          />
+        </View>
+      );
+    },
+  };
+}
 
 function AuthStack() {
   return (
@@ -61,7 +69,7 @@ function HomeStack() {
 function CartStack() {
   return (
     <Stack.Navigator screenOptions={stackOptions}>
-      <Stack.Screen name="CartScreen" component={CartScreen} options={{ title: 'Panier' }} />
+      <Stack.Screen name="CartScreen" component={CartScreen} options={{ title: 'Mon Panier' }} />
       <Stack.Screen name="Checkout" component={CheckoutScreen} options={{ title: 'Paiement' }} />
     </Stack.Navigator>
   );
@@ -70,7 +78,7 @@ function CartStack() {
 function OrdersStack() {
   return (
     <Stack.Navigator screenOptions={stackOptions}>
-      <Stack.Screen name="OrdersScreen" component={OrdersScreen} options={{ title: 'Commandes' }} />
+      <Stack.Screen name="OrdersScreen" component={OrdersScreen} options={{ title: 'Mes Commandes' }} />
     </Stack.Navigator>
   );
 }
@@ -78,16 +86,26 @@ function OrdersStack() {
 function ProfileStack() {
   return (
     <Stack.Navigator screenOptions={stackOptions}>
-      <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ title: 'Profil' }} />
+      <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ title: 'Mon Profil' }} />
     </Stack.Navigator>
   );
 }
 
 function AppTabs() {
+  const cartCount = useSelector((state) => state.cart.total);
+
   return (
     <Tab.Navigator screenOptions={tabScreenOptions}>
       <Tab.Screen name="Home" component={HomeStack} options={{ title: 'Accueil' }} />
-      <Tab.Screen name="Cart" component={CartStack} options={{ title: 'Panier' }} />
+      <Tab.Screen
+        name="Cart"
+        component={CartStack}
+        options={{
+          title: 'Panier',
+          tabBarBadge: cartCount > 0 ? cartCount : undefined,
+          tabBarBadgeStyle: styles.tabBadge,
+        }}
+      />
       <Tab.Screen name="Orders" component={OrdersStack} options={{ title: 'Commandes' }} />
       <Tab.Screen name="Profile" component={ProfileStack} options={{ title: 'Profil' }} />
     </Tab.Navigator>
@@ -99,22 +117,24 @@ export default function AppNavigator() {
   const isAuth = useSelector((state) => state.user.isAuth);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1800);
+    const timer = setTimeout(() => setIsLoading(false), 2000);
     return () => clearTimeout(timer);
   }, []);
 
-  if (isLoading) {
-    return <SplashScreen />;
-  }
+  if (isLoading) return <SplashScreen />;
 
-  return <NavigationContainer>{isAuth ? <AppTabs /> : <AuthStack />}</NavigationContainer>;
+  return (
+    <NavigationContainer>
+      {isAuth ? <AppTabs /> : <AuthStack />}
+    </NavigationContainer>
+  );
 }
 
 const stackOptions = {
   headerShadowVisible: false,
   headerStyle: { backgroundColor: THEME.bg },
   headerTintColor: THEME.text,
-  headerTitleStyle: { fontWeight: '700' },
+  headerTitleStyle: { fontWeight: '800', fontSize: 17 },
 };
 
 const styles = StyleSheet.create({
@@ -123,41 +143,41 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     bottom: 14,
-    height: 78,
-    borderRadius: 30,
-    backgroundColor: '#FFF8F1',
+    height: 72,
+    borderRadius: 28,
+    backgroundColor: THEME.card,
     borderWidth: 1,
-    borderColor: '#F0E1D1',
-    borderTopWidth: 0,
-    paddingBottom: 10,
-    paddingTop: 10,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
+    borderColor: THEME.line,
+    borderTopWidth: 1,
+    borderTopColor: THEME.line,
+    paddingBottom: 8,
+    paddingTop: 8,
+    shadowColor: THEME.shadow,
+    shadowOpacity: 0.10,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
   },
   tabBarLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
+    marginTop: 2,
   },
-  tabIcon: {
-    width: 34,
-    height: 34,
+  tabIconWrap: {
+    width: 40,
+    height: 32,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F1ECE4',
   },
-  tabIconActive: {
-    backgroundColor: '#F1D2B5',
+  tabIconWrapActive: {
+    backgroundColor: THEME.primaryBg,
   },
-  tabIconText: {
-    color: '#8E8B85',
+  tabBadge: {
+    backgroundColor: THEME.primary,
     fontSize: 10,
     fontWeight: '800',
-  },
-  tabIconTextActive: {
-    color: THEME.primaryDark,
+    minWidth: 18,
+    height: 18,
   },
 });

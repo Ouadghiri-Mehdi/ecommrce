@@ -1,81 +1,134 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSelector } from 'react-redux';
-import { CATEGORY_PILLS, SERVICE_BENEFITS, STORES, TESTIMONIALS } from '../data/mockData';
-import { BenefitCard, CalloutCard, CategoryChip, HeroBanner, StoreCard, TestimonialCard } from '../components/commerce';
-import { SectionHeader, Surface } from '../components/ui';
+import {
+  CATEGORY_PILLS,
+  PROMO_BANNER,
+  SERVICE_BENEFITS,
+  STORES,
+  TESTIMONIALS,
+} from '../data/mockData';
+import {
+  BenefitCard,
+  CalloutCard,
+  CategoryChip,
+  HeroBanner,
+  PromoBanner,
+  StoreCard,
+  TestimonialCard,
+} from '../components/commerce';
+import { SearchBar, SectionHeader } from '../components/ui';
 import { THEME } from '../theme/theme';
 
 export default function HomeScreen({ navigation }) {
   const cartCount = useSelector((state) => state.cart.items.length);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
       <StatusBar style="dark" />
 
+      {/* Search bar */}
+      <SearchBar
+        placeholder="Rechercher un produit, une boutique..."
+        onPress={() => Alert.alert('Recherche', 'La recherche sera disponible prochainement.')}
+      />
+
+      <View style={styles.spacer} />
+
+      {/* Hero */}
       <HeroBanner
         leftLabel="MVP Curated"
-        rightLabel={`${cartCount} article${cartCount > 1 ? 's' : ''}`}
-        title="Achetez en Europe, recevez a Nouakchott."
-        subtitle="Une experience plus premium, plus claire et plus rassurante pour vos achats cross-border."
+        rightLabel={cartCount > 0 ? `${cartCount} article${cartCount > 1 ? 's' : ''}` : 'Panier vide'}
+        title="Achetez en Europe, recevez à Nouakchott."
+        subtitle="Plus clair, plus rapide, et vraiment fait pour vous."
         stats={[
-          { value: '5-10 j', label: 'Delai moyen' },
-          { value: 'Incl.', label: 'Douanes' },
-          { value: 'Local', label: 'Paiement' },
+          { value: '5-10 j', label: 'Délai moyen' },
+          { value: 'Inclus', label: 'Douanes' },
+          { value: 'Kalbe', label: 'Paiement' },
         ]}
       />
 
-      <SectionHeader eyebrow="Selection" title="Boutiques en vue" action="Voir tout" />
+      {/* Promo banner */}
+      <PromoBanner
+        eyebrow={PROMO_BANNER.eyebrow}
+        title={PROMO_BANNER.title}
+        label={PROMO_BANNER.label}
+        onPress={() => Alert.alert('Offre', 'Promotion disponible ce mois uniquement.')}
+      />
+
+      {/* Stores */}
+      <SectionHeader eyebrow="Boutiques" title="Où voulez-vous shopper ?" action="Voir tout" />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
-        {CATEGORY_PILLS.map((category) => <CategoryChip key={category} label={category} />)}
+        {CATEGORY_PILLS.map((c) => <CategoryChip key={c} label={c} />)}
       </ScrollView>
 
       <View style={styles.storeGrid}>
         {STORES.map((store) => (
-          <StoreCard key={store.id} store={store} onPress={() => navigation.navigate('Shopping', { store })} />
+          <StoreCard
+            key={store.id}
+            store={store}
+            onPress={() => navigation.navigate('Shopping', { store })}
+          />
         ))}
       </View>
 
-      <SectionHeader eyebrow="Experience" title="Comment ca marche" />
+      {/* How it works */}
+      <SectionHeader eyebrow="Processus" title="Comment ça marche" />
 
-      <Surface style={styles.processCard}>
+      <View style={styles.stepsCard}>
         {[
-          ['01', 'Choisissez une boutique', 'Nous centralisons vos achats depuis des enseignes partenaires.'],
-          ['02', 'Validez votre panier', 'Le cout global est affiche de facon simple et lisible.'],
-          ['03', 'Payez localement', 'La commande est confirmee et prete a etre traitee.'],
-          ['04', 'Suivez la livraison', 'Le parcours reste visible jusqu a la remise finale.'],
-        ].map(([index, title, description]) => (
-          <View key={index} style={styles.processRow}>
-            <Text style={styles.processIndex}>{index}</Text>
-            <View style={styles.processBody}>
-              <Text style={styles.processTitle}>{title}</Text>
-              <Text style={styles.processDescription}>{description}</Text>
+          { step: '01', icon: '🏪', title: 'Choisissez une boutique', desc: 'Amazon, Zara, H&M, Decathlon et bien d\'autres.' },
+          { step: '02', icon: '🛒', title: 'Composez votre panier', desc: 'Ajoutez vos articles et visualisez le coût total.' },
+          { step: '03', icon: '💳', title: 'Payez en MRO via Kalbe', desc: 'Aucune carte internationale nécessaire.' },
+          { step: '04', icon: '📦', title: 'Recevez à Nouakchott', desc: 'Suivi en temps réel jusqu\'à votre porte.' },
+        ].map(({ step, icon, title, desc }, i) => (
+          <View key={step} style={[styles.stepRow, i > 0 && styles.stepRowBorder]}>
+            <View style={styles.stepLeft}>
+              <Text style={styles.stepEmoji}>{icon}</Text>
+              <Text style={styles.stepNum}>{step}</Text>
+            </View>
+            <View style={styles.stepBody}>
+              <Text style={styles.stepTitle}>{title}</Text>
+              <Text style={styles.stepDesc}>{desc}</Text>
             </View>
           </View>
         ))}
-      </Surface>
+      </View>
 
-      <SectionHeader eyebrow="Confiance" title="Pourquoi les clients reviennent" />
+      {/* Benefits */}
+      <SectionHeader eyebrow="Avantages" title="Pourquoi nous choisir" />
 
       <View style={styles.benefitStack}>
-        {SERVICE_BENEFITS.map((benefit) => (
-          <BenefitCard key={benefit.title} title={benefit.title} description={benefit.description} />
+        {SERVICE_BENEFITS.map((b) => (
+          <BenefitCard key={b.title} icon={b.icon} title={b.title} description={b.description} />
         ))}
       </View>
 
-      <SectionHeader eyebrow="Avis clients" title="Social proof" />
+      {/* Testimonials */}
+      <SectionHeader eyebrow="Avis clients" title="Ils nous font confiance" />
 
       {TESTIMONIALS.map((item) => (
-        <TestimonialCard key={item.id} quote={item.quote} author={`${item.name} - ${item.location}`} />
+        <TestimonialCard
+          key={item.id}
+          quote={item.quote}
+          author={`${item.name} · ${item.location}`}
+          initials={item.initials}
+        />
       ))}
 
+      {/* Custom order callout */}
       <CalloutCard
-        eyebrow="Commande personnalisee"
-        title="Collez un lien produit et laissez-nous le gerer."
-        description="Tres utile quand un article n apparait pas encore dans le catalogue ou quand vous achetez sur une boutique niche."
+        eyebrow="Commande personnalisée"
+        title="Collez un lien produit, on s'occupe du reste."
+        description="Utile pour les articles hors catalogue ou les boutiques de niche. Nous gérons l'achat et la livraison."
         buttonLabel="Importer un lien produit"
+        onPress={() => Alert.alert('Commande sur lien', 'Ce flux sera connecté à une vraie demande client.')}
       />
     </ScrollView>
   );
@@ -87,8 +140,11 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.bg,
   },
   content: {
-    padding: 20,
+    padding: 18,
     paddingBottom: 120,
+  },
+  spacer: {
+    height: 16,
   },
   categoryRow: {
     paddingBottom: 16,
@@ -99,35 +155,53 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 28,
   },
-  processCard: {
-    padding: 18,
+  stepsCard: {
+    backgroundColor: THEME.card,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: THEME.line,
+    marginBottom: 28,
+    overflow: 'hidden',
   },
-  processRow: {
+  stepRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 16,
+    padding: 16,
+    gap: 14,
   },
-  processIndex: {
-    width: 38,
+  stepRowBorder: {
+    borderTopWidth: 1,
+    borderTopColor: THEME.lineLight,
+  },
+  stepLeft: {
+    alignItems: 'center',
+    width: 40,
+  },
+  stepEmoji: {
+    fontSize: 22,
+    marginBottom: 4,
+  },
+  stepNum: {
     color: THEME.primary,
-    fontSize: 20,
+    fontSize: 11,
     fontWeight: '800',
   },
-  processBody: {
+  stepBody: {
     flex: 1,
   },
-  processTitle: {
+  stepTitle: {
     color: THEME.text,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     marginBottom: 3,
   },
-  processDescription: {
+  stepDesc: {
     color: THEME.muted,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 12,
+    lineHeight: 18,
   },
   benefitStack: {
-    marginBottom: 22,
+    marginBottom: 28,
+    gap: 10,
   },
 });

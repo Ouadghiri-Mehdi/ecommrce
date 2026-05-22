@@ -1,68 +1,98 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useDispatch } from 'react-redux';
-import { AuthHeader, Surface } from '../components/ui';
+import { AuthHeader, InputField, PrimaryButton } from '../components/ui';
 import { login } from '../store/slices/userSlice';
 import { THEME } from '../theme/theme';
 
-export default function SignUpScreen() {
+export default function SignUpScreen({ navigation }) {
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const dispatch = useDispatch();
 
   const handleSignUp = () => {
     if (!name || !email || !password) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs.');
+      Alert.alert('Champs manquants', 'Veuillez remplir tous les champs obligatoires.');
       return;
     }
     dispatch(login({ email, name }));
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
       <StatusBar style="dark" />
+
       <AuthHeader
-        title="Compte premium"
-        subtitle="Creez un espace personnel pour centraliser achats, livraisons et paiements."
+        title="Créez votre compte"
+        subtitle="Rejoignez des milliers de Mauritaniens qui achètent en Europe."
       />
 
-      <Surface style={styles.card}>
-        <Text style={styles.label}>Nom complet</Text>
-        <TextInput
-          style={styles.input}
+      <View style={styles.form}>
+        <InputField
+          label="Nom complet *"
+          icon="person-outline"
           placeholder="Votre nom"
-          placeholderTextColor="#8D95A3"
           value={name}
           onChangeText={setName}
+          autoCapitalize="words"
         />
 
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          style={styles.input}
+        <InputField
+          label="Téléphone (WhatsApp)"
+          icon="call-outline"
+          placeholder="+222 XX XX XX XX"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+        />
+
+        <InputField
+          label="Email *"
+          icon="mail-outline"
           placeholder="votre@email.mr"
-          placeholderTextColor="#8D95A3"
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
         />
 
-        <Text style={styles.label}>Mot de passe</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Minimum 8 caracteres"
-          placeholderTextColor="#8D95A3"
+        <InputField
+          label="Mot de passe *"
+          icon="lock-closed-outline"
+          placeholder="Minimum 8 caractères"
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
+          secureEntry
         />
 
-        <TouchableOpacity style={styles.primaryButton} onPress={handleSignUp}>
-          <Text style={styles.primaryButtonText}>Ouvrir mon compte</Text>
+        {/* Terms */}
+        <View style={styles.termsRow}>
+          <View style={styles.termsDot} />
+          <Text style={styles.termsText}>
+            En créant un compte, vous acceptez nos{' '}
+            <Text style={styles.termsLink}>Conditions d'utilisation</Text>
+            {' '}et notre{' '}
+            <Text style={styles.termsLink}>Politique de confidentialité</Text>.
+          </Text>
+        </View>
+
+        <PrimaryButton label="Créer mon compte" onPress={handleSignUp} />
+      </View>
+
+      <View style={styles.footerRow}>
+        <Text style={styles.mutedText}>Déjà inscrit ?</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+          <Text style={styles.inlineAction}> Se connecter</Text>
         </TouchableOpacity>
-      </Surface>
+      </View>
     </ScrollView>
   );
 }
@@ -73,39 +103,59 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.bg,
   },
   content: {
-    paddingHorizontal: 20,
-    paddingBottom: 36,
+    paddingHorizontal: 22,
+    paddingBottom: 40,
   },
-  card: {
-    padding: 20,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: THEME.text,
-    marginBottom: 8,
-  },
-  input: {
-    height: 54,
-    borderRadius: 16,
+  form: {
+    backgroundColor: THEME.card,
+    borderRadius: 24,
+    padding: 22,
     borderWidth: 1,
     borderColor: THEME.line,
-    backgroundColor: THEME.panel,
-    paddingHorizontal: 16,
-    fontSize: 15,
-    color: THEME.text,
-    marginBottom: 16,
+    shadowColor: THEME.shadow,
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   },
-  primaryButton: {
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: THEME.primary,
-    alignItems: 'center',
+  termsRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: THEME.bgDeep,
+    borderRadius: 14,
+    padding: 14,
+    gap: 10,
+    marginBottom: 20,
+  },
+  termsDot: {
+    width: 16,
+    height: 16,
+    borderRadius: 5,
+    backgroundColor: THEME.success,
+    marginTop: 1,
+  },
+  termsText: {
+    flex: 1,
+    color: THEME.muted,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  termsLink: {
+    color: THEME.primary,
+    fontWeight: '700',
+  },
+  footerRow: {
+    flexDirection: 'row',
     justifyContent: 'center',
+    marginTop: 22,
   },
-  primaryButtonText: {
-    color: '#FFF6EC',
-    fontSize: 15,
+  mutedText: {
+    color: THEME.muted,
+    fontSize: 14,
+  },
+  inlineAction: {
+    color: THEME.primary,
+    fontSize: 14,
     fontWeight: '800',
   },
 });

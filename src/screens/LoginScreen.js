@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useDispatch } from 'react-redux';
-import { AuthHeader, Surface } from '../components/ui';
+import { AuthHeader, Divider, InputField, PrimaryButton } from '../components/ui';
 import { login } from '../store/slices/userSlice';
 import { THEME } from '../theme/theme';
 
@@ -13,53 +13,70 @@ export default function LoginScreen({ navigation }) {
 
   const handleLogin = () => {
     if (!email || !password) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs.');
+      Alert.alert('Champs manquants', 'Veuillez remplir votre email et mot de passe.');
       return;
     }
     dispatch(login({ email, name: 'Client Mauritanie Shop' }));
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
       <StatusBar style="dark" />
+
       <AuthHeader
-        title="Connexion elegante"
-        subtitle="Connectez-vous pour retrouver vos boutiques, vos commandes et votre suivi."
+        title="Bon retour 👋"
+        subtitle="Connectez-vous pour accéder à vos boutiques et suivre vos commandes."
       />
 
-      <Surface style={styles.card}>
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          style={styles.input}
+      <View style={styles.form}>
+        <InputField
+          label="Email"
+          icon="mail-outline"
           placeholder="votre@email.mr"
-          placeholderTextColor="#8D95A3"
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
         />
 
-        <Text style={styles.label}>Mot de passe</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Minimum 8 caracteres"
-          placeholderTextColor="#8D95A3"
+        <InputField
+          label="Mot de passe"
+          icon="lock-closed-outline"
+          placeholder="Minimum 8 caractères"
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
+          secureEntry
         />
 
-        <TouchableOpacity style={styles.primaryButton} onPress={handleLogin}>
-          <Text style={styles.primaryButtonText}>Entrer dans l'app</Text>
+        <TouchableOpacity style={styles.forgotRow} onPress={() => Alert.alert('Réinitialisation', 'Un lien sera envoyé à votre adresse email.')}>
+          <Text style={styles.forgotText}>Mot de passe oublié ?</Text>
         </TouchableOpacity>
 
+        <PrimaryButton label="Se connecter" onPress={handleLogin} style={styles.submitButton} />
+
+        <Divider label="ou" />
+
         <View style={styles.footerRow}>
-          <Text style={styles.mutedText}>Nouveau compte ?</Text>
+          <Text style={styles.mutedText}>Pas encore de compte ?</Text>
           <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-            <Text style={styles.inlineAction}> Creer un profil</Text>
+            <Text style={styles.inlineAction}> Créer un profil</Text>
           </TouchableOpacity>
         </View>
-      </Surface>
+      </View>
+
+      {/* Trust row */}
+      <View style={styles.trustRow}>
+        {['🔒 Sécurisé', '💳 Kalbe', '📦 Suivi'].map((item) => (
+          <View key={item} style={styles.trustItem}>
+            <Text style={styles.trustText}>{item}</Text>
+          </View>
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -70,45 +87,38 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.bg,
   },
   content: {
-    paddingHorizontal: 20,
-    paddingBottom: 36,
+    paddingHorizontal: 22,
+    paddingBottom: 40,
   },
-  card: {
-    padding: 20,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: THEME.text,
-    marginBottom: 8,
-  },
-  input: {
-    height: 54,
-    borderRadius: 16,
+  form: {
+    backgroundColor: THEME.card,
+    borderRadius: 24,
+    padding: 22,
     borderWidth: 1,
     borderColor: THEME.line,
-    backgroundColor: THEME.panel,
-    paddingHorizontal: 16,
-    fontSize: 15,
-    color: THEME.text,
-    marginBottom: 16,
+    shadowColor: THEME.shadow,
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   },
-  primaryButton: {
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: THEME.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+  forgotRow: {
+    alignSelf: 'flex-end',
+    marginTop: -6,
+    marginBottom: 20,
   },
-  primaryButtonText: {
-    color: '#FFF6EC',
-    fontSize: 15,
-    fontWeight: '800',
+  forgotText: {
+    color: THEME.primary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  submitButton: {
+    marginBottom: 0,
   },
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 18,
+    marginTop: 4,
   },
   mutedText: {
     color: THEME.muted,
@@ -117,6 +127,25 @@ const styles = StyleSheet.create({
   inlineAction: {
     color: THEME.primary,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '800',
+  },
+  trustRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 10,
+    marginTop: 28,
+  },
+  trustItem: {
+    backgroundColor: THEME.card,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: THEME.line,
+  },
+  trustText: {
+    color: THEME.muted,
+    fontSize: 12,
+    fontWeight: '600',
   },
 });
