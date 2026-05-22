@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Mauritanie Shop",
+    "slug": "mauritanie-app",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#2E75B6"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTabletMode": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2E75B6"
+      }
+    }
+  }
+}
